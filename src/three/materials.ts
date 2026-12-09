@@ -182,10 +182,10 @@ export function createMaterials(tex: CafeTextures, tier: 'high' | 'low'): CafeMa
     new THREE.MeshStandardMaterial({
       color: '#C8E2F4',
       transparent: true,
-      opacity: 0.055,
+      opacity: 0.035,
       roughness: 0.4,
       metalness: 0.0,
-      envMapIntensity: 0.16,
+      envMapIntensity: 0.08,
       depthWrite: false,
       side: THREE.DoubleSide,
     })

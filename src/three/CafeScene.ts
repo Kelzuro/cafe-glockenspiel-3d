@@ -259,17 +259,17 @@ export class CafeScene {
       skyHorizon: new THREE.Color('#12203A'),
       skyGround: new THREE.Color('#090E0C'),
       sunPos: new THREE.Vector3(6.5, 6.5, -11.0),
-      sunColor: new THREE.Color('#6F92D6'),
-      sunIntensity: 0.34,
-      hemiSky: new THREE.Color('#32466E'),
-      hemiGround: new THREE.Color('#1A1412'),
-      hemiIntensity: 0.34,
-      envIntensity: 0.24,
-      bulbEmissive: 1.55,
-      sconceEmissive: 1.4,
+      sunColor: new THREE.Color('#89A8E0'),
+      sunIntensity: 0.48,
+      hemiSky: new THREE.Color('#687FA8'),
+      hemiGround: new THREE.Color('#38291F'),
+      hemiIntensity: 0.62,
+      envIntensity: 0.34,
+      bulbEmissive: 1.0,
+      sconceEmissive: 1.15,
       windowGlow: 0.9,
-      pointIntensity: 1.45,
-      bloomStrength: 0.22,
+      pointIntensity: 1.55,
+      bloomStrength: 0.14,
       shaftOpacity: 0.0,
     },
   };
@@ -396,22 +396,22 @@ export class CafeScene {
 
     // Max 6 PointLights total across interior fixtures (no shadows on PointLights)
     for (const pos of this.props.lightPositions.salonSconces) {
-      const pl = new THREE.PointLight('#FF9F5A', 0.9, 8.5, 1.8);
+      const pl = new THREE.PointLight('#FFB275', 0.9, 13.0, 1.35);
       pl.position.copy(pos);
       this.scene.add(pl);
       this.salonLights.push(pl);
     }
     for (const pos of this.props.lightPositions.hallPendants) {
-      const pl = new THREE.PointLight('#FFE2B3', 0.9, 9.5, 1.8);
+      const pl = new THREE.PointLight('#FFE8C4', 0.9, 16.0, 1.25);
       pl.position.copy(pos);
       this.scene.add(pl);
       this.hallLights.push(pl);
     }
-    this.barLight = new THREE.PointLight('#FFC982', 0.9, 9.0, 1.8);
+    this.barLight = new THREE.PointLight('#FFD498', 0.9, 14.0, 1.3);
     this.barLight.position.copy(this.props.lightPositions.barPendant);
     this.scene.add(this.barLight);
 
-    this.vitrineLight = new THREE.PointLight('#FFF0D4', 0.9, 5.5, 1.8);
+    this.vitrineLight = new THREE.PointLight('#FFF0D4', 0.4, 5.0, 1.8);
     this.vitrineLight.position.copy(this.props.lightPositions.vitrine);
     this.scene.add(this.vitrineLight);
 
@@ -730,7 +730,7 @@ export class CafeScene {
     this.vitrineLight.intensity += (preset.pointIntensity * 0.28 - this.vitrineLight.intensity) * kLight;
 
     // Selected table warm spotlight fade (gentle cap so marble tops never clip white)
-    const spotTargetIntensity = this.selectedTable && !this.seatPov ? 1.8 : 0;
+    const spotTargetIntensity = this.selectedTable && !this.seatPov ? 1.6 : 0;
     this.selectedSpotLight.intensity += (spotTargetIntensity - this.selectedSpotLight.intensity) * kCam;
 
     if (this.bloomPass) {
@@ -858,12 +858,17 @@ export class CafeScene {
       this.camera.lookAt(this.currentLook);
     }
 
-    // Dynamic cutaway: automatically step north conservatory glass & rafters out of the way
-    // when orbiting behind the north wall, and hide skylight glass during elevated orbit
-    const lookingFromNorth = !this.seatPov && this.camera.position.z < -4.1;
+    // Dynamic 360° cutaway: hide whichever perimeter wall stands between the camera and interior tables,
+    // and show north conservatory skylight rafters/glass ONLY in Seat POV
+    const lookingFromNorth = !this.seatPov && this.camera.position.z < -2.2;
+    const lookingFromWest = !this.seatPov && this.camera.position.x < -3.8;
+    const lookingFromEast = !this.seatPov && this.camera.position.x > 4.4;
     this.props.northConservatoryGroup.visible = !lookingFromNorth;
-    const targetNorthGlassOp = lookingFromNorth ? 0 : this.seatPov ? 0.075 : 0.05;
-    const targetRoofGlassOp = this.seatPov ? 0.065 : 0.0;
+    this.props.northRoofGroup.visible = this.seatPov;
+    this.props.westWallGroup.visible = !lookingFromWest;
+    this.props.eastWallGroup.visible = !lookingFromEast;
+    const targetNorthGlassOp = lookingFromNorth ? 0 : this.seatPov ? 0.065 : 0.035;
+    const targetRoofGlassOp = this.seatPov ? 0.06 : 0.0;
     this.mats.northGlass.opacity += (targetNorthGlassOp - this.mats.northGlass.opacity) * kCam;
     this.mats.roofGlass.opacity += (targetRoofGlassOp - this.mats.roofGlass.opacity) * kCam;
 
