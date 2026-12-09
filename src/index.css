@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --color-pine: #15221B;
+  --color-pine-light: #1E3127;
+  --color-linen: #F5EFE4;
+  --color-burgundy: #8E2934;
+  --color-terracotta: #C97848;
+  --color-sage: #9AB29D;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: #15221B;
+    color: #F5EFE4;
+  }
+}
+
+.cafe-glass {
+  background: rgba(19, 31, 24, 0.88);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(245, 239, 228, 0.14);
+}
+
+.cafe-glass-scrolled {
+  background: rgba(15, 25, 20, 0.94);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(245, 239, 228, 0.18);
+}
+
+.linen-card {
+  background: #F5EFE4;
+  color: #15221B;
+  border: 1px solid rgba(21, 34, 27, 0.1);
+}
+
+/* Subtle fixed SVG noise grain overlay */
+.film-grain-overlay {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity: 0.045;
+  mix-blend-mode: overlay;
+}
+
+@keyframes marquee-cafe {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee-cafe {
+  animation: marquee-cafe 36s linear infinite;
+}
+
+.animate-marquee-cafe:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee-cafe {
+    animation: none;
+  }
+}
