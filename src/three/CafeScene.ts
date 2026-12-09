@@ -565,7 +565,7 @@ export class CafeScene {
 
   focusTable(table: TableItem) {
     if (this.seatPov) return;
-    this.targetYaw = table.zone === 'salon' || table.zone === 'bar' ? -0.46 : 0.34;
+    this.targetYaw = table.zone === 'bar' ? -0.72 : table.zone === 'salon' ? -0.46 : 0.34;
     this.targetLook.set(table.position[0], 0.55, table.position[1]);
     this.targetDist = 7.8;
     this.targetPitch = 0.54;

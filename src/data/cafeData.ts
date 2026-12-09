@@ -128,7 +128,7 @@ export const CAFE_ZONES: CafeZoneInfo[] = [
     atmosphericDetail:
       'Backlit walnut shelving showcasing sixty vintage wine & spirit bottles against a full-height tinted mirror backdrop.',
     image: './images/roter-salon.webp',
-    cameraFocus: { yaw: 0.84, pitch: 0.54, dist: 9.2, target: [3.2, 0.65, -1.9] },
+    cameraFocus: { yaw: -0.88, pitch: 0.52, dist: 8.8, target: [3.3, 0.75, -1.75] },
   },
 ];
 
