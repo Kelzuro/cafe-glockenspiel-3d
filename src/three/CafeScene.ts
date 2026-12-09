@@ -192,6 +192,7 @@ export class CafeScene {
   private lastY = 0;
   private activePointerType = 'mouse';
   private lastInteractAt = 0;
+  private idleDriftDir = 1;
 
   private raycaster = new THREE.Raycaster();
   private pointerNdc = new THREE.Vector2();
@@ -227,13 +228,13 @@ export class CafeScene {
       hemiSky: new THREE.Color('#FBEED8'),
       hemiGround: new THREE.Color('#243228'),
       hemiIntensity: 0.56,
-      envIntensity: 0.44,
-      bulbEmissive: 1.25,
-      sconceEmissive: 0.9,
-      windowGlow: 0.25,
-      pointIntensity: 0.85,
-      bloomStrength: 0.22,
-      shaftOpacity: 0.045,
+      envIntensity: 0.42,
+      bulbEmissive: 0.85,
+      sconceEmissive: 0.65,
+      windowGlow: 0.18,
+      pointIntensity: 0.72,
+      bloomStrength: 0.14,
+      shaftOpacity: 0.04,
     },
     noon: {
       skyTop: new THREE.Color('#295C7E'),
@@ -241,16 +242,16 @@ export class CafeScene {
       skyGround: new THREE.Color('#101914'),
       sunPos: new THREE.Vector3(-1.5, 13.5, -6.8),
       sunColor: new THREE.Color('#FFF9EE'),
-      sunIntensity: 1.72,
+      sunIntensity: 1.68,
       hemiSky: new THREE.Color('#F7FAFC'),
       hemiGround: new THREE.Color('#2B382E'),
-      hemiIntensity: 0.68,
-      envIntensity: 0.5,
-      bulbEmissive: 0.75,
-      sconceEmissive: 0.5,
-      windowGlow: 0.15,
-      pointIntensity: 0.55,
-      bloomStrength: 0.2,
+      hemiIntensity: 0.66,
+      envIntensity: 0.46,
+      bulbEmissive: 0.55,
+      sconceEmissive: 0.42,
+      windowGlow: 0.12,
+      pointIntensity: 0.45,
+      bloomStrength: 0.12,
       shaftOpacity: 0.0,
     },
     evening: {
@@ -259,16 +260,16 @@ export class CafeScene {
       skyGround: new THREE.Color('#090E0C'),
       sunPos: new THREE.Vector3(6.5, 6.5, -11.0),
       sunColor: new THREE.Color('#6F92D6'),
-      sunIntensity: 0.36,
+      sunIntensity: 0.34,
       hemiSky: new THREE.Color('#32466E'),
-      hemiGround: new THREE.Color('#15100F'),
-      hemiIntensity: 0.32,
-      envIntensity: 0.28,
-      bulbEmissive: 3.4,
-      sconceEmissive: 2.9,
-      windowGlow: 2.1,
-      pointIntensity: 3.0,
-      bloomStrength: 0.58,
+      hemiGround: new THREE.Color('#1A1412'),
+      hemiIntensity: 0.34,
+      envIntensity: 0.24,
+      bulbEmissive: 1.55,
+      sconceEmissive: 1.4,
+      windowGlow: 0.9,
+      pointIntensity: 1.45,
+      bloomStrength: 0.22,
       shaftOpacity: 0.0,
     },
   };
@@ -308,9 +309,9 @@ export class CafeScene {
       this.renderer.domElement.addEventListener('webglcontextlost', this.handleContextLost);
 
       this.scene = new THREE.Scene();
-      this.scene.fog = new THREE.Fog('#101914', 36, 95);
+      this.scene.fog = new THREE.Fog('#101914', 46, 130);
 
-      this.camera = new THREE.PerspectiveCamera(38, w / h, 0.1, 120);
+      this.camera = new THREE.PerspectiveCamera(38, w / h, 0.1, 180);
       this.dist = w / h < 1.0 ? 15.0 : 13.6;
       this.targetDist = this.dist;
       this.camera.position.set(5.5, 8.2, 11.2);
@@ -322,7 +323,7 @@ export class CafeScene {
       this.scene.environmentIntensity = 0.68;
 
       // Sky dome
-      const skyGeo = new THREE.SphereGeometry(62, 32, 20);
+      const skyGeo = new THREE.SphereGeometry(95, 32, 20);
       const skyMat = new THREE.ShaderMaterial({
         uniforms: this.skyUniforms,
         vertexShader: SKY_VERTEX,
@@ -352,7 +353,7 @@ export class CafeScene {
       if (this.tier === 'high') {
         this.composer = new EffectComposer(this.renderer);
         this.composer.addPass(new RenderPass(this.scene, this.camera));
-        this.bloomPass = new UnrealBloomPass(new THREE.Vector2(w, h), 0.22, 0.55, 1.15);
+        this.bloomPass = new UnrealBloomPass(new THREE.Vector2(w, h), 0.14, 0.36, 1.48);
         this.composer.addPass(this.bloomPass);
         this.composer.addPass(new OutputPass());
       }
@@ -724,12 +725,12 @@ export class CafeScene {
       (preset.windowGlow - this.mats.windowGlow.emissiveIntensity) * kLight;
 
     for (const pl of this.salonLights) pl.intensity += (preset.pointIntensity - pl.intensity) * kLight;
-    for (const pl of this.hallLights) pl.intensity += (preset.pointIntensity * 0.85 - pl.intensity) * kLight;
-    this.barLight.intensity += (preset.pointIntensity - this.barLight.intensity) * kLight;
-    this.vitrineLight.intensity += (preset.pointIntensity * 0.65 - this.vitrineLight.intensity) * kLight;
+    for (const pl of this.hallLights) pl.intensity += (preset.pointIntensity * 0.72 - pl.intensity) * kLight;
+    this.barLight.intensity += (preset.pointIntensity * 0.85 - this.barLight.intensity) * kLight;
+    this.vitrineLight.intensity += (preset.pointIntensity * 0.28 - this.vitrineLight.intensity) * kLight;
 
-    // Selected table warm spotlight fade
-    const spotTargetIntensity = this.selectedTable && !this.seatPov ? 3.4 : 0;
+    // Selected table warm spotlight fade (gentle cap so marble tops never clip white)
+    const spotTargetIntensity = this.selectedTable && !this.seatPov ? 1.8 : 0;
     this.selectedSpotLight.intensity += (spotTargetIntensity - this.selectedSpotLight.intensity) * kCam;
 
     if (this.bloomPass) {
@@ -830,15 +831,18 @@ export class CafeScene {
       this.currentLook.lerp(this.tmpVecB, kCam);
       this.camera.lookAt(this.currentLook);
     } else {
-      // Gentle idle drift after 4s of inactivity (disabled under reduced motion)
+      // Gentle hero-arc idle sway after 4s of inactivity (never spins behind back walls automatically!)
       if (
         !this.dragging &&
         !this.selectedTable &&
         this.activeZone === 'all' &&
         !this.reducedMotion &&
-        nowMs - this.lastInteractAt > 4000
+        nowMs - this.lastInteractAt > 4000 &&
+        Math.abs(this.targetYaw) <= 1.1
       ) {
-        this.targetYaw += rawDt * 0.055;
+        if (this.targetYaw > 0.78) this.idleDriftDir = -1;
+        else if (this.targetYaw < -0.78) this.idleDriftDir = 1;
+        this.targetYaw += rawDt * 0.045 * this.idleDriftDir;
       }
       this.yaw += (this.targetYaw - this.yaw) * kCam;
       this.pitch += (this.targetPitch - this.pitch) * kCam;
@@ -853,6 +857,15 @@ export class CafeScene {
       this.camera.position.lerp(this.tmpVecA, Math.min(1, kCam * 1.4));
       this.camera.lookAt(this.currentLook);
     }
+
+    // Dynamic cutaway: automatically step north conservatory glass & rafters out of the way
+    // when orbiting behind the north wall, and hide skylight glass during elevated orbit
+    const lookingFromNorth = !this.seatPov && this.camera.position.z < -4.1;
+    this.props.northConservatoryGroup.visible = !lookingFromNorth;
+    const targetNorthGlassOp = lookingFromNorth ? 0 : this.seatPov ? 0.075 : 0.05;
+    const targetRoofGlassOp = this.seatPov ? 0.065 : 0.0;
+    this.mats.northGlass.opacity += (targetNorthGlassOp - this.mats.northGlass.opacity) * kCam;
+    this.mats.roofGlass.opacity += (targetRoofGlassOp - this.mats.roofGlass.opacity) * kCam;
 
     // 6. Render Frame
     if (this.debugMode) this.renderer.info.reset();

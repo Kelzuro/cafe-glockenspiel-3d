@@ -134,7 +134,7 @@ export const CAFE_ZONES: CafeZoneInfo[] = [
 
 // Coordinates carefully checked against geometry so povPosition sits cleanly at a chair facing the sightline!
 export const TABLES: TableItem[] = [
-  // WINTERGARTEN (North panoramic glass wall at z = -4.45, overlooking Rathaus at z = -12.6)
+  // WINTERGARTEN (North panoramic glass wall at z = -4.45, overlooking Rathaus at z = -26.5)
   {
     id: 'w1',
     code: 'W1',
@@ -144,7 +144,7 @@ export const TABLES: TableItem[] = [
     shape: 'round',
     position: [-4.2, -3.25],
     povPosition: [-4.2, 1.15, -2.38],
-    povLookAt: [-1.1, 2.2, -12.6],
+    povLookAt: [-1.1, 4.8, -26.5],
     highlight: 'Unobstructed panoramic corner view of Neues Rathaus & Glockenspiel tower',
     reservedSlots: ['noon'],
   },
@@ -157,7 +157,7 @@ export const TABLES: TableItem[] = [
     shape: 'round',
     position: [-1.6, -3.25],
     povPosition: [-1.6, 1.15, -2.2],
-    povLookAt: [-1.05, 2.5, -12.6],
+    povLookAt: [-1.05, 5.2, -26.5],
     highlight: 'Direct front-row glass window table centered on the Rathaus chimes',
     reservedSlots: [],
   },
@@ -170,7 +170,7 @@ export const TABLES: TableItem[] = [
     shape: 'round',
     position: [0.9, -3.25],
     povPosition: [0.9, 1.15, -2.38],
-    povLookAt: [-0.95, 2.4, -12.6],
+    povLookAt: [-0.95, 5.0, -26.5],
     highlight: 'Sunlit window table framed by potted Mediterranean olive trees',
     reservedSlots: ['morning'],
   },
@@ -185,7 +185,7 @@ export const TABLES: TableItem[] = [
     shape: 'rect',
     position: [-3.7, 0.3],
     povPosition: [-3.7, 1.15, 1.12],
-    povLookAt: [-1.2, 1.9, -11.5],
+    povLookAt: [-1.2, 4.2, -26.5],
     highlight: 'Generous Jura marble table built for shared Bavarian breakfast platters',
     reservedSlots: [],
   },
@@ -198,7 +198,7 @@ export const TABLES: TableItem[] = [
     shape: 'rect',
     position: [-0.6, 0.3],
     povPosition: [-0.6, 1.15, 1.12],
-    povLookAt: [-1.0, 2.1, -12.0],
+    povLookAt: [-1.0, 4.4, -26.5],
     highlight: 'Balanced acoustics under warm blown-glass brass ceiling globes',
     reservedSlots: ['evening'],
   },

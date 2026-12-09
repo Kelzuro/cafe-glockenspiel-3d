@@ -17,6 +17,10 @@ export interface CafeMaterials {
   chairWood: THREE.MeshStandardMaterial;
   mirror: THREE.MeshStandardMaterial;
   glass: THREE.MeshPhysicalMaterial;
+  northGlass: THREE.MeshStandardMaterial;
+  roofGlass: THREE.MeshStandardMaterial;
+  vitrineGlass: THREE.MeshStandardMaterial;
+  ledStrip: THREE.MeshStandardMaterial;
   terracotta: THREE.MeshStandardMaterial;
   leaf: THREE.MeshStandardMaterial;
   bulb: THREE.MeshStandardMaterial;
@@ -109,11 +113,11 @@ export function createMaterials(tex: CafeTextures, tier: 'high' | 'low'): CafeMa
   const marble = track(
     new THREE.MeshPhysicalMaterial({
       map: tex.marbleAlbedo,
-      color: '#EAE2D6',
-      roughness: 0.24,
-      metalness: 0.04,
-      clearcoat: tier === 'high' ? 0.36 : 0.14,
-      clearcoatRoughness: 0.18,
+      color: '#DDD3C4',
+      roughness: 0.36,
+      metalness: 0.03,
+      clearcoat: tier === 'high' ? 0.14 : 0.06,
+      clearcoatRoughness: 0.36,
     })
   );
 
@@ -166,11 +170,59 @@ export function createMaterials(tex: CafeTextures, tier: 'high' | 'low'): CafeMa
     new THREE.MeshPhysicalMaterial({
       color: '#D4ECFF',
       transparent: true,
-      opacity: 0.1,
-      roughness: 0.18,
-      metalness: 0.04,
+      opacity: 0.16,
+      roughness: 0.16,
+      metalness: 0.02,
       depthWrite: false,
       side: THREE.DoubleSide,
+    })
+  );
+
+  const northGlass = track(
+    new THREE.MeshStandardMaterial({
+      color: '#C8E2F4',
+      transparent: true,
+      opacity: 0.055,
+      roughness: 0.4,
+      metalness: 0.0,
+      envMapIntensity: 0.16,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    })
+  );
+
+  const roofGlass = track(
+    new THREE.MeshStandardMaterial({
+      color: '#C8E2F4',
+      transparent: true,
+      opacity: 0.0,
+      roughness: 0.42,
+      metalness: 0.0,
+      envMapIntensity: 0.12,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    })
+  );
+
+  const vitrineGlass = track(
+    new THREE.MeshStandardMaterial({
+      color: '#D8EEF8',
+      transparent: true,
+      opacity: 0.1,
+      roughness: 0.32,
+      metalness: 0.0,
+      envMapIntensity: 0.14,
+      depthWrite: false,
+      side: THREE.FrontSide,
+    })
+  );
+
+  const ledStrip = track(
+    new THREE.MeshStandardMaterial({
+      color: '#FFE7BD',
+      emissive: new THREE.Color('#FFBA6B'),
+      emissiveIntensity: 0.65,
+      roughness: 0.4,
     })
   );
 
@@ -194,19 +246,19 @@ export function createMaterials(tex: CafeTextures, tier: 'high' | 'low'): CafeMa
 
   const bulb = track(
     new THREE.MeshStandardMaterial({
-      color: '#FFF4DC',
-      emissive: new THREE.Color('#FFD9A0'),
-      emissiveIntensity: 1.6,
-      roughness: 0.2,
+      color: '#FFECC9',
+      emissive: new THREE.Color('#FFB960'),
+      emissiveIntensity: 0.9,
+      roughness: 0.32,
     })
   );
 
   const sconceShade = track(
     new THREE.MeshStandardMaterial({
-      color: '#F5E8CE',
-      emissive: new THREE.Color('#FFB96A'),
-      emissiveIntensity: 1.4,
-      roughness: 0.65,
+      color: '#F0DEC0',
+      emissive: new THREE.Color('#FF9E44'),
+      emissiveIntensity: 0.8,
+      roughness: 0.72,
       side: THREE.DoubleSide,
     })
   );
@@ -267,9 +319,9 @@ export function createMaterials(tex: CafeTextures, tier: 'high' | 'low'): CafeMa
   const windowGlow = track(
     new THREE.MeshStandardMaterial({
       color: '#2B3646',
-      emissive: new THREE.Color('#FFD27D'),
-      emissiveIntensity: 0.15,
-      roughness: 0.3,
+      emissive: new THREE.Color('#F2B866'),
+      emissiveIntensity: 0.18,
+      roughness: 0.42,
     })
   );
 
@@ -295,6 +347,10 @@ export function createMaterials(tex: CafeTextures, tier: 'high' | 'low'): CafeMa
     chairWood,
     mirror,
     glass,
+    northGlass,
+    roofGlass,
+    vitrineGlass,
+    ledStrip,
     terracotta,
     leaf,
     bulb,

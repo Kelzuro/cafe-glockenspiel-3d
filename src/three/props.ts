@@ -6,6 +6,7 @@ import { CafeTextures } from './textures';
 
 export interface ScenePropHandles {
   root: THREE.Group;
+  northConservatoryGroup: THREE.Group;
   glockenspielRing: THREE.Group;
   candleFlames: THREE.InstancedMesh;
   candleBaseMatrices: THREE.Matrix4[];
@@ -327,31 +328,38 @@ export function buildCafeProps(mats: CafeMaterials, tex: CafeTextures, tier: 'hi
   });
 
   // North Panoramic Conservatory Glass Wall + Jura Stone Window Sills + Sloped Conservatory Roof
+  // Base wall & marble sill stay permanently anchored; upper mullions + glass auto-cutaway when camera orbits behind north wall
   batch.addTransformed(mats.walnut, new THREE.BoxGeometry(10.85, 0.42, 0.18), [0, 0.21, -4.46]);
   batch.addTransformed(mats.marble, new THREE.BoxGeometry(10.75, 0.06, 0.28), [0, 0.44, -4.42]);
-  batch.addTransformed(mats.sectionCutCap, new THREE.BoxGeometry(10.85, 0.06, 0.16), [0, 2.84, -4.46]);
-  // Horizontal transom rail across upper glass windows
-  batch.addTransformed(mats.sectionCutCap, new THREE.BoxGeometry(10.72, 0.055, 0.12), [0, 2.24, -4.46]);
+
+  const northConservatoryGroup = new THREE.Group();
+  const northBatch = new GeoBatcher();
+  northBatch.addTransformed(mats.sectionCutCap, new THREE.BoxGeometry(10.85, 0.055, 0.14), [0, 2.84, -4.46]);
+  // Slim upper transom rail near the top (never cuts across middle of tables)
+  northBatch.addTransformed(mats.sectionCutCap, new THREE.BoxGeometry(10.72, 0.04, 0.09), [0, 2.48, -4.46]);
   // Vertical slim steel mullions framed to give W2 an unobstructed 3.4m panoramic view of Neues Rathaus
   for (const mx of [-5.25, -3.15, 0.25, 2.75, 5.25]) {
-    batch.addTransformed(mats.sectionCutCap, new THREE.BoxGeometry(0.07, 2.46, 0.13), [mx, 1.62, -4.46]);
+    northBatch.addTransformed(mats.sectionCutCap, new THREE.BoxGeometry(0.05, 2.42, 0.095), [mx, 1.64, -4.46]);
     // Sloped conservatory roof rafters angling gently up from north glass (-4.46) into Wintergarten (-1.9)
     const beamLen = 2.65;
-    batch.addTransformed(
+    northBatch.addTransformed(
       mats.sectionCutCap,
-      new THREE.BoxGeometry(0.06, 0.075, beamLen),
+      new THREE.BoxGeometry(0.048, 0.06, beamLen),
       [mx, 2.98, -3.18],
       [0.12, 0, 0]
     );
   }
-  // Conservatory glass panes (transparent, non-depth-writing)
-  const northGlassMesh = new THREE.Mesh(new THREE.BoxGeometry(10.65, 2.38, 0.03), mats.glass);
+  northBatch.flushInto(northConservatoryGroup, new Set(), new Set());
+
+  // Single-plane conservatory glass panes (zero double-wall reflection haze; roof fades out during orbit)
+  const northGlassMesh = new THREE.Mesh(new THREE.PlaneGeometry(10.65, 2.38), mats.northGlass);
   northGlassMesh.position.set(0, 1.64, -4.46);
-  root.add(northGlassMesh);
-  const roofGlass = new THREE.Mesh(new THREE.BoxGeometry(10.6, 0.02, 2.62), mats.glass);
+  northConservatoryGroup.add(northGlassMesh);
+  const roofGlass = new THREE.Mesh(new THREE.PlaneGeometry(10.6, 2.62), mats.roofGlass);
   roofGlass.position.set(0, 3.01, -3.18);
-  roofGlass.rotation.x = 0.12;
-  root.add(roofGlass);
+  roofGlass.rotation.x = -Math.PI / 2 + 0.12;
+  northConservatoryGroup.add(roofGlass);
+  root.add(northConservatoryGroup);
 
   // =========================================================================
   // 3. DIE BAR — FLUTED WALNUT COUNTER, BULLNOSE MARBLE, BRASS FOOT RAIL,
@@ -417,7 +425,7 @@ export function buildCafeProps(mats: CafeMaterials, tex: CafeTextures, tier: 'hi
   batch.addTransformed(mats.mirror, new THREE.BoxGeometry(0.03, 1.85, 3.45), [4.95, 1.65, -1.85]);
   for (let sy = 1.15; sy <= 2.1; sy += 0.46) {
     batch.addTransformed(mats.brass, new THREE.BoxGeometry(0.32, 0.04, 3.42), [4.94, sy, -1.85]);
-    batch.addTransformed(mats.bulb, new THREE.BoxGeometry(0.04, 0.015, 3.36), [4.84, sy - 0.025, -1.85]);
+    batch.addTransformed(mats.ledStrip, new THREE.BoxGeometry(0.035, 0.014, 3.36), [4.84, sy - 0.024, -1.85]);
   }
   // Hanging stemware rack under top shelf (inverted wine glasses)
   const stemCurvePts = [
@@ -472,7 +480,12 @@ export function buildCafeProps(mats: CafeMaterials, tex: CafeTextures, tier: 'hi
   const vz = 3.1;
   batch.addTransformed(mats.walnut, new THREE.BoxGeometry(0.85, 0.72, 1.35), [vx, 0.36, vz]);
   batch.addTransformed(mats.chromeSteel, new THREE.BoxGeometry(0.87, 0.04, 1.37), [vx, 0.73, vz]);
-  batch.addTransformed(mats.bulb, new THREE.BoxGeometry(0.06, 0.02, 1.18), [vx + 0.15, 1.38, vz]);
+  batch.addTransformed(mats.ledStrip, new THREE.BoxGeometry(0.05, 0.016, 1.18), [vx + 0.15, 1.38, vz]);
+  // Slim brass vitrine frame corner posts & top rail
+  for (const [cx, cz] of [[-0.41, -0.66], [0.41, -0.66], [-0.41, 0.66], [0.41, 0.66]]) {
+    batch.addTransformed(mats.brass, new THREE.BoxGeometry(0.026, 0.7, 0.026), [vx + cx, 1.09, vz + cz]);
+  }
+  batch.addTransformed(mats.brass, new THREE.BoxGeometry(0.84, 0.028, 1.34), [vx, 1.43, vz]);
   // 3 Tier glass shelves + vibrant German cakes (Sacher chocolate, Pistachio, Raspberry)
   const cakePalette = [
     new THREE.MeshStandardMaterial({ color: '#4B281B', roughness: 0.55 }), // Sacher chocolate
@@ -491,7 +504,7 @@ export function buildCafeProps(mats: CafeMaterials, tex: CafeTextures, tier: 'hi
       root.add(cakeMesh);
     }
   }
-  const vitrineGlass = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.68, 1.32), mats.glass);
+  const vitrineGlass = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.68, 1.32), mats.vitrineGlass);
   vitrineGlass.position.set(vx, 1.09, vz);
   root.add(vitrineGlass);
 
@@ -830,23 +843,48 @@ export function buildCafeProps(mats: CafeMaterials, tex: CafeTextures, tier: 'hi
   root.add(leafInst);
 
   // =========================================================================
-  // 7. OPAL PENDANTS & ROTER SALON SCONCES
+  // 7. ARCHITECTURAL CEILING TRACK BEAMS, OPAL PENDANTS & ROTER SALON SCONCES
   // =========================================================================
+  // Structural dark-iron & brass architectural beams anchored cleanly into West, East & North walls
+  // (Eliminates any floating lamp stems while keeping the cutaway ceiling open!)
+  const beamY = 2.58;
+  // Main Hauptraum cross-beam spanning West wall (-5.38) -> East Salon wall (+5.38) at z = 0.3
+  batch.addTransformed(mats.sectionCutCap, new THREE.BoxGeometry(10.76, 0.075, 0.085), [0, beamY, 0.3]);
+  batch.addTransformed(mats.brass, new THREE.BoxGeometry(10.68, 0.016, 0.092), [0, beamY - 0.04, 0.3]);
+  // Wall mounting plates at West and East ends
+  batch.addTransformed(mats.brass, new THREE.BoxGeometry(0.04, 0.16, 0.14), [-5.27, beamY, 0.3]);
+  batch.addTransformed(mats.brass, new THREE.BoxGeometry(0.04, 0.16, 0.14), [5.27, beamY, 0.3]);
+
+  // Die Bar longitudinal suspension rail along x = 3.55 anchored from East Bar wall brackets into main beam
+  batch.addTransformed(mats.sectionCutCap, new THREE.BoxGeometry(0.075, 0.075, 3.65), [3.55, beamY, -1.525]);
+  batch.addTransformed(mats.brass, new THREE.BoxGeometry(0.082, 0.016, 3.6), [3.55, beamY - 0.04, -1.525]);
+  // Horizontal wall-tie struts anchoring the bar beam rigidly into the East Bar wall (x = 5.38)
+  for (const tz of [-2.55, -1.0]) {
+    batch.addTransformed(mats.sectionCutCap, new THREE.BoxGeometry(1.82, 0.06, 0.06), [4.46, beamY, tz]);
+    batch.addTransformed(mats.brass, new THREE.BoxGeometry(0.04, 0.14, 0.12), [5.27, beamY, tz]);
+  }
+
   const hallPendants = [
-    new THREE.Vector3(-3.7, 2.38, 0.3),
-    new THREE.Vector3(-0.6, 2.38, 0.3),
+    new THREE.Vector3(-3.7, 2.02, 0.3),
+    new THREE.Vector3(-0.6, 2.02, 0.3),
   ];
-  const barPendant = new THREE.Vector3(3.55, 2.35, -1.78);
+  const barPendant = new THREE.Vector3(3.55, 2.04, -1.78);
   const allPendants: [number, number, number][] = [
-    [-3.7, 2.38, 0.3],
-    [-0.6, 2.38, 0.3],
-    [3.55, 2.35, -2.55],
-    [3.55, 2.35, -1.0],
+    [-3.7, 2.12, 0.3],
+    [-0.6, 2.12, 0.3],
+    [3.55, 2.14, -2.55],
+    [3.55, 2.14, -1.0],
   ];
   for (const [px, py, pz] of allPendants) {
-    batch.addTransformed(mats.brass, new THREE.CylinderGeometry(0.01, 0.01, 0.55, 8), [px, py + 0.32, pz]);
-    batch.addTransformed(mats.brass, new THREE.CylinderGeometry(0.04, 0.025, 0.06, 12), [px, py + 0.14, pz]);
-    batch.addTransformed(mats.bulb, new THREE.SphereGeometry(0.135, 16, 16), [px, py, pz]);
+    const rodLen = beamY - 0.04 - (py + 0.13);
+    // Brass ceiling canopy rose bolted directly to underside of beam
+    batch.addTransformed(mats.brass, new THREE.CylinderGeometry(0.055, 0.045, 0.035, 14), [px, beamY - 0.055, pz]);
+    // Suspension brass rod running seamlessly from canopy to globe socket
+    batch.addTransformed(mats.brass, new THREE.CylinderGeometry(0.011, 0.011, rodLen, 8), [px, py + 0.13 + rodLen * 0.5, pz]);
+    // Art-Deco brushed brass top cap & socket collar above the opal globe
+    batch.addTransformed(mats.brass, new THREE.CylinderGeometry(0.036, 0.095, 0.055, 16), [px, py + 0.115, pz]);
+    // Warm opal glass globe
+    batch.addTransformed(mats.bulb, new THREE.SphereGeometry(0.115, 16, 16), [px, py, pz]);
   }
 
   const salonSconces = [new THREE.Vector3(5.05, 1.95, 1.15), new THREE.Vector3(5.05, 1.95, 3.15)];
@@ -863,59 +901,59 @@ export function buildCafeProps(mats: CafeMaterials, tex: CafeTextures, tier: 'hi
   }
 
   // =========================================================================
-  // 8. GRAND NEUES RATHAUS & MUNICH SKYLINE (Visible through North Glass & Seat POV!)
+  // 8. GRAND NEUES RATHAUS & MUNICH SKYLINE (Placed across Marienplatz at z = -26.5 so camera can NEVER clip!)
   // =========================================================================
-  const rz = -12.6;
+  const rz = -26.5;
   const rxCenter = -1.05;
-  // Multi-bay neo-Gothic facade across x = -8.5..+6.5
-  batch.addTransformed(mats.gothicStone, new THREE.BoxGeometry(14.8, 5.2, 2.0), [rxCenter, 0.9, rz]);
+  // Multi-bay neo-Gothic facade scaled proportionally for true Marienplatz square depth
+  batch.addTransformed(mats.gothicStone, new THREE.BoxGeometry(26.5, 9.2, 3.4), [rxCenter, 1.8, rz]);
   // Steep extruded copper-green pitched roof
   const roofTri = new THREE.Shape();
-  roofTri.moveTo(-1.05, 0);
-  roofTri.lineTo(0, 1.65);
-  roofTri.lineTo(1.05, 0);
+  roofTri.moveTo(-1.85, 0);
+  roofTri.lineTo(0, 2.9);
+  roofTri.lineTo(1.85, 0);
   roofTri.closePath();
-  const pitchedRoofGeo = new THREE.ExtrudeGeometry(roofTri, { depth: 14.8, bevelEnabled: false });
+  const pitchedRoofGeo = new THREE.ExtrudeGeometry(roofTri, { depth: 26.5, bevelEnabled: false });
   pitchedRoofGeo.rotateY(Math.PI / 2);
-  batch.addTransformed(mats.copperRoof, pitchedRoofGeo, [rxCenter - 7.4, 3.5, rz]);
+  batch.addTransformed(mats.copperRoof, pitchedRoofGeo, [rxCenter - 13.25, 6.4, rz]);
 
   // Pointed-arch Gothic bays, vertical pilasters & warm interior glow panes
-  const pinnacleBase = new THREE.CylinderGeometry(0, 0.11, 0.65, 6);
-  for (let bx = rxCenter - 6.2; bx <= rxCenter + 6.2; bx += 1.24) {
-    if (Math.abs(bx - rxCenter) < 1.25) continue;
-    batch.addTransformed(mats.gothicStone, new THREE.BoxGeometry(0.18, 5.1, 0.22), [bx - 0.62, 1.0, rz + 1.02]);
-    batch.addTransformed(mats.gothicStone, pinnacleBase.clone(), [bx - 0.62, 3.82, rz + 1.02]);
+  const pinnacleBase = new THREE.CylinderGeometry(0, 0.19, 1.15, 6);
+  for (let bx = rxCenter - 11.2; bx <= rxCenter + 11.2; bx += 2.24) {
+    if (Math.abs(bx - rxCenter) < 2.2) continue;
+    batch.addTransformed(mats.gothicStone, new THREE.BoxGeometry(0.32, 9.0, 0.38), [bx - 1.12, 1.9, rz + 1.72]);
+    batch.addTransformed(mats.gothicStone, pinnacleBase.clone(), [bx - 1.12, 6.95, rz + 1.72]);
 
-    const archShape = createGothicArchShape(0.64, 1.45);
-    const archGeo = new THREE.ExtrudeGeometry(archShape, { depth: 0.06, bevelEnabled: false });
-    batch.addTransformed(mats.windowGlow, archGeo, [bx, 1.55, rz + 0.98]);
-    batch.addTransformed(mats.windowGlow, new THREE.PlaneGeometry(0.56, 1.05), [bx, 0.25, rz + 1.01]);
+    const archShape = createGothicArchShape(1.12, 2.55);
+    const archGeo = new THREE.ExtrudeGeometry(archShape, { depth: 0.08, bevelEnabled: false });
+    batch.addTransformed(mats.windowGlow, archGeo, [bx, 2.75, rz + 1.68]);
+    batch.addTransformed(mats.windowGlow, new THREE.PlaneGeometry(0.98, 1.85), [bx, 0.5, rz + 1.72]);
   }
   pinnacleBase.dispose();
 
   // Central Stepped Rathaus Tower (base -> belfry -> octagonal lantern -> tall copper spire)
-  batch.addTransformed(mats.gothicStone, new THREE.BoxGeometry(2.25, 7.2, 2.25), [rxCenter, 2.6, rz + 0.15]);
-  batch.addTransformed(mats.gothicStone, new THREE.BoxGeometry(1.75, 1.65, 1.75), [rxCenter, 6.95, rz + 0.15]);
-  batch.addTransformed(mats.gothicStone, new THREE.CylinderGeometry(0.75, 0.85, 1.35, 8), [rxCenter, 8.3, rz + 0.15]);
-  batch.addTransformed(mats.copperRoof, new THREE.ConeGeometry(0.88, 2.9, 8), [rxCenter, 10.3, rz + 0.15]);
+  batch.addTransformed(mats.gothicStone, new THREE.BoxGeometry(4.0, 12.6, 4.0), [rxCenter, 4.6, rz + 0.25]);
+  batch.addTransformed(mats.gothicStone, new THREE.BoxGeometry(3.1, 2.9, 3.1), [rxCenter, 12.2, rz + 0.25]);
+  batch.addTransformed(mats.gothicStone, new THREE.CylinderGeometry(1.3, 1.5, 2.35, 8), [rxCenter, 14.6, rz + 0.25]);
+  batch.addTransformed(mats.copperRoof, new THREE.ConeGeometry(1.55, 5.1, 8), [rxCenter, 18.1, rz + 0.25]);
 
   // Crisp 512x512 Illuminated Clock Dial facing Café Glockenspiel!
-  const clockDialMesh = new THREE.Mesh(new THREE.CircleGeometry(0.66, 36), mats.clockDial);
-  clockDialMesh.position.set(rxCenter, 5.1, rz + 1.3);
+  const clockDialMesh = new THREE.Mesh(new THREE.CircleGeometry(1.15, 36), mats.clockDial);
+  clockDialMesh.position.set(rxCenter, 8.9, rz + 2.3);
   root.add(clockDialMesh);
 
   // Interactive Animated Glockenspiel Balcony + 12 Painted Miniature Figures (Rotate at 12:00!)
-  batch.addTransformed(mats.gothicStone, new THREE.BoxGeometry(1.9, 0.22, 0.9), [rxCenter, 3.45, rz + 1.15]);
+  batch.addTransformed(mats.gothicStone, new THREE.BoxGeometry(3.4, 0.36, 1.55), [rxCenter, 6.0, rz + 2.0]);
   const glockenspielRing = new THREE.Group();
-  glockenspielRing.position.set(rxCenter, 3.68, rz + 1.32);
+  glockenspielRing.position.set(rxCenter, 6.4, rz + 2.3);
   const figCols = ['#C93B3B', '#2864A8', '#D4A24E', '#3A825B'];
-  const figGeo = new THREE.CylinderGeometry(0.045, 0.065, 0.28, 10);
+  const figGeo = new THREE.CylinderGeometry(0.08, 0.115, 0.5, 10);
   const figMat = new THREE.MeshStandardMaterial({ color: '#FFFFFF', roughness: 0.45 });
   const figInst = new THREE.InstancedMesh(figGeo, figMat, 12);
   const fmTmp = new THREE.Matrix4();
   for (let f = 0; f < 12; f++) {
     const a = (f / 12) * Math.PI * 2;
-    fmTmp.makeTranslation(Math.cos(a) * 0.48, 0.14, Math.sin(a) * 0.25);
+    fmTmp.makeTranslation(Math.cos(a) * 0.85, 0.25, Math.sin(a) * 0.44);
     figInst.setMatrixAt(f, fmTmp);
     figInst.setColorAt(f, new THREE.Color(figCols[f % figCols.length]));
   }
@@ -924,22 +962,23 @@ export function buildCafeProps(mats: CafeMaterials, tex: CafeTextures, tier: 'hi
   glockenspielRing.add(figInst);
   root.add(glockenspielRing);
 
-  // Background Frauenkirche Twin Onion-Domed Towers & Distant Skyline Silhouettes
-  for (const fx of [-8.8, -7.2]) {
-    batch.addTransformed(mats.gothicStone, new THREE.BoxGeometry(1.15, 9.2, 1.15), [fx, 3.2, -19.5]);
-    const onion = new THREE.SphereGeometry(0.62, 16, 16);
+  // Background Frauenkirche Twin Onion-Domed Towers & Distant Skyline Silhouettes (z = -38.5)
+  for (const fx of [-15.2, -12.4]) {
+    batch.addTransformed(mats.gothicStone, new THREE.BoxGeometry(2.05, 16.0, 2.05), [fx, 5.6, -38.5]);
+    const onion = new THREE.SphereGeometry(1.12, 16, 16);
     onion.scale(1, 1.25, 1);
-    batch.addTransformed(mats.copperRoof, onion, [fx, 8.2, -19.5]);
-    batch.addTransformed(mats.copperRoof, new THREE.ConeGeometry(0.24, 0.9, 12), [fx, 9.1, -19.5]);
+    batch.addTransformed(mats.copperRoof, onion, [fx, 14.3, -38.5]);
+    batch.addTransformed(mats.copperRoof, new THREE.ConeGeometry(0.42, 1.6, 12), [fx, 16.0, -38.5]);
   }
-  const skylineXs = [-14, -11.5, -5.0, 2.8, 6.2, 9.5, 12.5];
+  const skylineXs = [-24, -19.5, -8.5, 5.2, 11.4, 17.5, 22.8];
   skylineXs.forEach((sx, si) => {
-    const h = 4.5 + (si % 3) * 1.4;
-    batch.addTransformed(mats.gothicStone, new THREE.BoxGeometry(2.3, h, 2.2), [sx, h / 2 - 1.5, -18.5 - (si % 2) * 2]);
-    // Distant skyline lit window grid (glows in Evening!)
-    for (let wy = 0.5; wy < h - 1.2; wy += 0.9) {
-      batch.addTransformed(mats.windowGlow, new THREE.PlaneGeometry(0.32, 0.42), [sx - 0.45, wy, -17.38 - (si % 2) * 2]);
-      batch.addTransformed(mats.windowGlow, new THREE.PlaneGeometry(0.32, 0.42), [sx + 0.45, wy, -17.38 - (si % 2) * 2]);
+    const h = 7.8 + (si % 3) * 2.4;
+    const sz = -36.0 - (si % 2) * 3.5;
+    batch.addTransformed(mats.gothicStone, new THREE.BoxGeometry(4.0, h, 3.8), [sx, h / 2 - 2.4, sz]);
+    // Distant skyline lit window grid (glows warmly in Evening!)
+    for (let wy = 0.8; wy < h - 2.0; wy += 1.55) {
+      batch.addTransformed(mats.windowGlow, new THREE.PlaneGeometry(0.55, 0.72), [sx - 0.8, wy, sz + 1.92]);
+      batch.addTransformed(mats.windowGlow, new THREE.PlaneGeometry(0.55, 0.72), [sx + 0.8, wy, sz + 1.92]);
     }
   });
 
@@ -949,6 +988,7 @@ export function buildCafeProps(mats: CafeMaterials, tex: CafeTextures, tier: 'hi
 
   return {
     root,
+    northConservatoryGroup,
     glockenspielRing,
     candleFlames,
     candleBaseMatrices,
